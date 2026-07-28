@@ -1,8 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000",
-  withCredentials: false, // keep false unless using cookies
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
 });
 
 // ✅ SAFE STORAGE ACCESS (prevents SSR crash)
