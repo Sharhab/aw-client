@@ -2,9 +2,9 @@
 
 import { ChangeEvent, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import Protected from "../../../components/Protecteed";
-import Topbar from "../../../components/Topber";
-import api from "../../../lib/api";
+import Protected from "../../../../components/Protecteed";
+import Topbar from "../../../../components/Topber";
+import api from "../../../../lib/api";
 
 type MenuItem = {
   _id: string;
