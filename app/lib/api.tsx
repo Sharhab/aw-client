@@ -24,9 +24,9 @@ api.interceptors.request.use((config) => {
   const token = getStorage("token");
   const tenantId = getStorage("tenantId");
 
-  if (!config.headers) {
-    config.headers = {};
-  }
+if (!config.headers) {
+  config.headers = new axios.AxiosHeaders();
+}
 
   // AUTH
   if (token) {
