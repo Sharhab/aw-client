@@ -26,6 +26,9 @@ export default function NewShopPage() {
 
   const [logoUrl, setLogoUrl] = useState("");
   const [locationAddress, setLocationAddress] = useState("");
+  const [locationLat, setLocationLat] = useState("");
+  const [locationLng, setLocationLng] = useState("");
+  const [riderPhone, setRiderPhone] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
@@ -108,8 +111,12 @@ export default function NewShopPage() {
         description: description?.trim() || "",
         isOpen,
         logoUrl: logoUrl || "",
+        riderPhone: riderPhone.trim(),
         location: {
           address: locationAddress.trim() || "",
+          ...(locationLat.trim() && locationLng.trim()
+            ? { lat: Number(locationLat), lng: Number(locationLng) }
+            : {}),
         },
       });
 
@@ -182,7 +189,6 @@ export default function NewShopPage() {
                       <option value="">No active categories (create one first)</option>
                     ) : (
                       activeCategories
-                        .filter((c) => c.key !== "ice_cream")
                         .map((c) => (
                           <option key={c._id} value={c.key}>
                             {c.title}
@@ -232,6 +238,22 @@ export default function NewShopPage() {
                   placeholder="e.g. Kano, Nigeria"
                   className="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-base font-semibold text-gray-900 placeholder:text-gray-400 outline-none focus:ring-2 focus:ring-black focus:border-black"
                 />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-extrabold text-gray-900">Pickup Latitude</label>
+                  <input type="number" step="any" value={locationLat} onChange={(e) => setLocationLat(e.target.value)} placeholder="e.g. 10.5105" className="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-900" />
+                </div>
+                <div>
+                  <label className="block text-sm font-extrabold text-gray-900">Pickup Longitude</label>
+                  <input type="number" step="any" value={locationLng} onChange={(e) => setLocationLng(e.target.value)} placeholder="e.g. 7.4165" className="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-900" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-extrabold text-gray-900">Assigned Rider Phone</label>
+                <input type="tel" value={riderPhone} onChange={(e) => setRiderPhone(e.target.value)} placeholder="e.g. 08012345678" className="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-900" />
+                <p className="mt-1 text-xs font-semibold text-gray-600">Customers can call this number from their order tracking screen.</p>
               </div>
 
               <div>
