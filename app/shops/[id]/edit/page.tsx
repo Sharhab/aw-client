@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Protected from "../../../components/Protecteed";
 import Topbar from "../../../components/Topber";
@@ -14,6 +14,12 @@ export default function EditShopPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isOpen, setIsOpen] = useState(true);
+  const [logoUrl, setLogoUrl] = useState("");
+  const [locationAddress, setLocationAddress] = useState("");
+  const [locationLat, setLocationLat] = useState("");
+  const [locationLng, setLocationLng] = useState("");
+  const [riderPhone, setRiderPhone] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -29,6 +35,11 @@ export default function EditShopPage() {
         setName(s.name);
         setDescription(s.description || "");
         setIsOpen(!!s.isOpen);
+        setLogoUrl(s.logoUrl || "");
+        setLocationAddress(s.location?.address || "");
+        setLocationLat(s.location?.lat != null ? String(s.location.lat) : "");
+        setLocationLng(s.location?.lng != null ? String(s.location.lng) : "");
+        setRiderPhone(s.riderPhone || "");
       } catch (e: any) {
         alert(e?.response?.data?.message || "Failed to load shop");
         router.push("/shops");
@@ -42,12 +53,37 @@ export default function EditShopPage() {
     };
   }, [id, router]);
 
+  async function handleFileUpload(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return alert("Please select an image file.");
+    if (file.size > 8 * 1024 * 1024) return alert("Image must be below 8MB.");
+    try {
+      setUploading(true);
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await api.post("/upload/image", formData, { headers: { "Content-Type": "multipart/form-data" } });
+      setLogoUrl(res.data.url || "");
+    } catch (e: any) {
+      alert(e?.response?.data?.message || "Image upload failed");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  }
+
   async function save() {
     if (!name.trim()) return alert("Name is required");
 
     try {
       setSaving(true);
-      await api.put(`/admin/shops/${id}`, { categoryKey, name, description, isOpen });
+      await api.put(`/admin/shops/${id}`, {
+        categoryKey, name, description, isOpen, logoUrl, riderPhone,
+        location: {
+          address: locationAddress.trim(),
+          ...(locationLat.trim() && locationLng.trim() ? { lat: Number(locationLat), lng: Number(locationLng) } : {}),
+        },
+      });
       router.push("/shops");
     } catch (e: any) {
       alert(e?.response?.data?.message || "Failed to save");
@@ -103,6 +139,29 @@ export default function EditShopPage() {
               </label>
             </div>
 
+            <div className="mt-4 text-sm font-extrabold text-gray-500">Shop Address</div>
+            <input value={locationAddress} onChange={(e) => setLocationAddress(e.target.value)} placeholder="Shop pickup address" className="mt-2 w-full rounded-xl border px-3 py-2" />
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="text-sm font-extrabold text-gray-500">Pickup Latitude</label>
+                <input type="number" step="any" value={locationLat} onChange={(e) => setLocationLat(e.target.value)} placeholder="Latitude" className="mt-2 w-full rounded-xl border px-3 py-2" />
+              </div>
+              <div>
+                <label className="text-sm font-extrabold text-gray-500">Pickup Longitude</label>
+                <input type="number" step="any" value={locationLng} onChange={(e) => setLocationLng(e.target.value)} placeholder="Longitude" className="mt-2 w-full rounded-xl border px-3 py-2" />
+              </div>
+            </div>
+
+            <div className="mt-4 text-sm font-extrabold text-gray-500">Assigned Rider Phone</div>
+            <input type="tel" value={riderPhone} onChange={(e) => setRiderPhone(e.target.value)} placeholder="08012345678" className="mt-2 w-full rounded-xl border px-3 py-2" />
+            <p className="mt-1 text-xs text-gray-500">Shown to customers on their order tracking screen.</p>
+
+            <div className="mt-4 text-sm font-extrabold text-gray-500">Shop Image (Cloudinary)</div>
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={handleFileUpload} disabled={uploading} className="mt-2 block w-full text-sm" />
+            {uploading && <p className="mt-2 text-sm font-bold text-amber-600">Uploading image…</p>}
+            {logoUrl && <div className="mt-3 flex items-center gap-3"><img src={logoUrl} alt="Shop image preview" className="h-20 w-20 rounded-xl object-cover" /><button type="button" onClick={() => setLogoUrl("")} className="text-sm font-bold text-red-600">Remove image</button></div>}
+
             <div className="mt-6 flex gap-2">
               <button
                 onClick={() => router.push("/shops")}
@@ -112,7 +171,7 @@ export default function EditShopPage() {
               </button>
 
               <button
-                disabled={saving}
+                disabled={saving || uploading}
                 onClick={save}
                 className="rounded-xl bg-black text-white px-4 py-2 font-extrabold hover:opacity-90 disabled:opacity-50"
               >
