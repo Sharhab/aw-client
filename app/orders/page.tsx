@@ -16,7 +16,7 @@ type OrderItem = {
 type Order = {
   _id: string;
   shopId?: string | null;
-  type?: "shop" | "rider";
+  type?: "shop" | "rider" | "restaurant_delivery";
   customerName: string;
   customerPhone: string;
   deliveryAddress: string;
@@ -219,7 +219,7 @@ export default function OrdersPage() {
                   <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div>
                       <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
-                        {order.type === "rider" ? "Rider Order" : "Shop Order"}
+                        {order.type === "rider" ? "Rider Order" : order.type === "restaurant_delivery" ? "Restaurant Delivery" : "Shop Order"}
                       </div>
                       <div className="mt-1 text-2xl font-black text-slate-950">
                         ₦{Number(order.total || 0).toLocaleString()}
@@ -262,7 +262,7 @@ export default function OrdersPage() {
                     )}
                   </div>
 
-                  {order.type === "rider" && (
+                  {(order.type === "rider" || order.type === "restaurant_delivery") && (
                     <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
                       <div className="font-black text-emerald-950">Assign delivery rider</div>
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -292,7 +292,7 @@ export default function OrdersPage() {
                     </div>
                   )}
 
-                  {order.type === "rider" && (
+                  {(order.type === "rider" || order.type === "restaurant_delivery") && (
                     <div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 p-4">
                       <div className="font-black text-blue-950">🛵 Rider Details</div>
                       <div className="mt-2 space-y-1 text-sm font-bold text-blue-900">
