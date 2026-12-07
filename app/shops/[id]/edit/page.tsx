@@ -13,6 +13,7 @@ export default function EditShopPage() {
   const [categoryKey, setCategoryKey] = useState("restaurant");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [popularFoodsText, setPopularFoodsText] = useState("");
   const [isOpen, setIsOpen] = useState(true);
   const [logoUrl, setLogoUrl] = useState("");
   const [locationAddress, setLocationAddress] = useState("");
@@ -34,6 +35,7 @@ export default function EditShopPage() {
         setCategoryKey(s.categoryKey);
         setName(s.name);
         setDescription(s.description || "");
+        setPopularFoodsText(Array.isArray(s.popularFoods) ? s.popularFoods.join("\\n") : "");
         setIsOpen(!!s.isOpen);
         setLogoUrl(s.logoUrl || "");
         setLocationAddress(s.location?.address || "");
@@ -78,7 +80,7 @@ export default function EditShopPage() {
     try {
       setSaving(true);
       await api.put(`/admin/shops/${id}`, {
-        categoryKey, name, description, isOpen, logoUrl, riderPhone,
+        categoryKey, name, description, popularFoods: popularFoodsText.split(/\\r?\\n/).map((food) => food.trim()).filter(Boolean).slice(0, 20), isOpen, logoUrl, riderPhone,
         location: {
           address: locationAddress.trim(),
           ...(locationLat.trim() && locationLng.trim() ? { lat: Number(locationLat), lng: Number(locationLng) } : {}),
@@ -126,6 +128,10 @@ export default function EditShopPage() {
               onChange={(e) => setDescription(e.target.value)}
               className="mt-2 w-full rounded-xl border px-3 py-2 min-h-[90px]"
             />
+
+            <div className="mt-4 text-sm font-extrabold text-gray-500">Popular Foods / Food Examples</div>
+            <textarea value={popularFoodsText} onChange={(e) => setPopularFoodsText(e.target.value)} placeholder={"Jollof Rice\nFried Rice\nGrilled Chicken\nShawarma"} className="mt-2 w-full rounded-xl border px-3 py-2 min-h-[110px]" />
+            <p className="mt-1 text-xs text-gray-500">One food per line, up to 20. Displayed as examples without prices.</p>
 
             <div className="mt-4 flex items-center gap-3">
               <input
