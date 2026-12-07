@@ -292,7 +292,7 @@ export default function OrdersPage() {
                     </div>
                   )}
 
-                  {(order.type === "rider" || order.type === "restaurant_delivery") && (
+                  {order.type === "rider" && (
                     <div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 p-4">
                       <div className="font-black text-blue-950">🛵 Rider Details</div>
                       <div className="mt-2 space-y-1 text-sm font-bold text-blue-900">
