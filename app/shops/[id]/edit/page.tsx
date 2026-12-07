@@ -21,6 +21,7 @@ export default function EditShopPage() {
   const [locationLng, setLocationLng] = useState("");
   const [riderPhone, setRiderPhone] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -72,6 +73,28 @@ export default function EditShopPage() {
       setUploading(false);
       e.target.value = "";
     }
+  }
+
+  function detectPickupLocation() {
+    if (!("geolocation" in navigator)) {
+      alert("GPS location is not supported by this browser.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocationLat(String(position.coords.latitude));
+        setLocationLng(String(position.coords.longitude));
+        setLocating(false);
+      },
+      (error) => {
+        setLocating(false);
+        alert(error.code === error.PERMISSION_DENIED
+          ? "Location permission was denied. Allow location access in your browser and try again."
+          : "Could not detect your location. Check GPS and try again.");
+      },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    );
   }
 
   async function save() {
@@ -148,6 +171,14 @@ export default function EditShopPage() {
             <div className="mt-4 text-sm font-extrabold text-gray-500">Shop Address</div>
             <input value={locationAddress} onChange={(e) => setLocationAddress(e.target.value)} placeholder="Shop pickup address" className="mt-2 w-full rounded-xl border px-3 py-2" />
 
+            <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+              <div className="font-extrabold text-gray-900">Restaurant pickup GPS</div>
+              <p className="mt-1 text-xs text-gray-700">Stand at the restaurant and detect its current GPS location to update the pickup point used for delivery distance and fees.</p>
+              <button type="button" onClick={detectPickupLocation} disabled={locating} className="mt-3 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">
+                {locating ? "Detecting GPS location…" : "Detect Current Location"}
+              </button>
+              {locationLat && locationLng && <p className="mt-2 text-xs font-bold text-emerald-800">GPS coordinates: {locationLat}, {locationLng}</p>}
+            </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="text-sm font-extrabold text-gray-500">Pickup Latitude</label>
