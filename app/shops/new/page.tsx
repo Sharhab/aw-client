@@ -31,6 +31,7 @@ export default function NewShopPage() {
   const [locationLng, setLocationLng] = useState("");
   const [riderPhone, setRiderPhone] = useState("");
 
+  const [locating, setLocating] = useState(false);
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -87,6 +88,29 @@ export default function NewShopPage() {
     } finally {
       setUploading(false);
     }
+  }
+
+  function detectPickupLocation() {
+    if (!("geolocation" in navigator)) {
+      setErr("GPS location is not supported by this browser.");
+      return;
+    }
+    setLocating(true);
+    setErr(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocationLat(String(position.coords.latitude));
+        setLocationLng(String(position.coords.longitude));
+        setLocating(false);
+      },
+      (error) => {
+        setLocating(false);
+        setErr(error.code === error.PERMISSION_DENIED
+          ? "Location permission was denied. Allow location access in your browser and try again."
+          : "Could not detect your location. Check GPS and try again.");
+      },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    );
   }
 
   async function submit() {
@@ -254,6 +278,14 @@ export default function NewShopPage() {
                 />
               </div>
 
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                <div className="font-extrabold text-gray-900">Restaurant pickup GPS *</div>
+                <p className="mt-1 text-xs font-semibold text-gray-700">Stand at the restaurant and detect its current GPS location. These coordinates calculate customer delivery distance and fee.</p>
+                <button type="button" onClick={detectPickupLocation} disabled={locating} className="mt-3 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">
+                  {locating ? "Detecting GPS location…" : "Detect Current Location"}
+                </button>
+                {locationLat && locationLng && <p className="mt-2 text-xs font-bold text-emerald-800">GPS captured: {locationLat}, {locationLng}</p>}
+              </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-sm font-extrabold text-gray-900">Pickup Latitude *</label>
