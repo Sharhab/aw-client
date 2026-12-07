@@ -36,6 +36,8 @@ type Order = {
     | "delivered"
     | "cancelled";
   rider?: any;
+  assignedRiderName?: string;
+  assignedRiderPhone?: string;
   createdAt: string;
 };
 
@@ -71,6 +73,7 @@ export default function OrdersPage() {
   const [filterStatus, setFilterStatus] = useState("");
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [riderDrafts, setRiderDrafts] = useState<Record<string, { name: string; phone: string }>>({});
 
   async function load() {
     try {
@@ -124,6 +127,30 @@ export default function OrdersPage() {
       );
     } catch (e: any) {
       alert(e?.response?.data?.message || "Failed to update order");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function assignRider(order: Order) {
+    const draft = riderDrafts[order._id] || {
+      name: order.assignedRiderName || "",
+      phone: order.assignedRiderPhone || "",
+    };
+    if (!draft.name.trim() || !draft.phone.trim()) {
+      alert("Enter the assigned rider name and phone number.");
+      return;
+    }
+    try {
+      setBusyId(order._id);
+      const res = await api.put(`/admin/orders/${order._id}/status`, {
+        assignedRiderName: draft.name.trim(),
+        assignedRiderPhone: draft.phone.trim(),
+      });
+      setItems((prev) => prev.map((item) => item._id === order._id ? res.data : item));
+      alert("Rider assigned. The customer can now see the rider contact in tracking.");
+    } catch (e: any) {
+      alert(e?.response?.data?.message || "Failed to assign rider");
     } finally {
       setBusyId(null);
     }
@@ -234,6 +261,36 @@ export default function OrdersPage() {
                       </div>
                     )}
                   </div>
+
+                  {order.type === "rider" && (
+                    <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                      <div className="font-black text-emerald-950">Assign delivery rider</div>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <input
+                          value={(riderDrafts[order._id] || { name: order.assignedRiderName || "", phone: order.assignedRiderPhone || "" }).name}
+                          onChange={(e) => setRiderDrafts((prev) => ({ ...prev, [order._id]: { name: e.target.value, phone: prev[order._id]?.phone ?? order.assignedRiderPhone ?? "" } }))}
+                          placeholder="Rider full name"
+                          className="rounded-xl border border-emerald-200 bg-white px-3 py-3 font-semibold text-slate-900"
+                        />
+                        <input
+                          value={(riderDrafts[order._id] || { name: order.assignedRiderName || "", phone: order.assignedRiderPhone || "" }).phone}
+                          onChange={(e) => setRiderDrafts((prev) => ({ ...prev, [order._id]: { name: prev[order._id]?.name ?? order.assignedRiderName ?? "", phone: e.target.value } }))}
+                          placeholder="Rider phone number"
+                          type="tel"
+                          className="rounded-xl border border-emerald-200 bg-white px-3 py-3 font-semibold text-slate-900"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={busyId === order._id}
+                        onClick={() => assignRider(order)}
+                        className="mt-3 rounded-xl bg-emerald-700 px-4 py-3 font-black text-white disabled:opacity-50"
+                      >
+                        {busyId === order._id ? "Saving…" : "Save rider assignment"}
+                      </button>
+                      <p className="mt-2 text-xs font-semibold text-emerald-900">Saved rider contact becomes visible to the customer on the private tracking screen.</p>
+                    </div>
+                  )}
 
                   {order.type === "rider" && (
                     <div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 p-4">
