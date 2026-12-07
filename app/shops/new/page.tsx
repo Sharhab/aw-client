@@ -117,7 +117,7 @@ export default function NewShopPage() {
         categoryKey,
         name: cleanName,
         description: description?.trim() || "",
-        popularFoods: popularFoodsText.split(/\\r?\\n/).map((food) => food.trim()).filter(Boolean).slice(0, 20),
+        popularFoods: popularFoodsText.split(/\r?\n/).map((food) => food.trim()).filter(Boolean).slice(0, 20),
         isOpen,
         logoUrl: logoUrl || "",
         riderPhone: riderPhone.trim(),
