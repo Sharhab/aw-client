@@ -35,7 +35,7 @@ export default function EditShopPage() {
         setCategoryKey(s.categoryKey);
         setName(s.name);
         setDescription(s.description || "");
-        setPopularFoodsText(Array.isArray(s.popularFoods) ? s.popularFoods.join("\\n") : "");
+        setPopularFoodsText(Array.isArray(s.popularFoods) ? s.popularFoods.join("\n") : "");
         setIsOpen(!!s.isOpen);
         setLogoUrl(s.logoUrl || "");
         setLocationAddress(s.location?.address || "");
@@ -80,7 +80,7 @@ export default function EditShopPage() {
     try {
       setSaving(true);
       await api.put(`/admin/shops/${id}`, {
-        categoryKey, name, description, popularFoods: popularFoodsText.split(/\\r?\\n/).map((food) => food.trim()).filter(Boolean).slice(0, 20), isOpen, logoUrl, riderPhone,
+        categoryKey, name, description, popularFoods: popularFoodsText.split(/\r?\n/).map((food) => food.trim()).filter(Boolean).slice(0, 20), isOpen, logoUrl, riderPhone,
         location: {
           address: locationAddress.trim(),
           ...(locationLat.trim() && locationLng.trim() ? { lat: Number(locationLat), lng: Number(locationLng) } : {}),
