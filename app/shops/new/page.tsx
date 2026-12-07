@@ -22,6 +22,7 @@ export default function NewShopPage() {
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [popularFoodsText, setPopularFoodsText] = useState("");
   const [isOpen, setIsOpen] = useState(true);
 
   const [logoUrl, setLogoUrl] = useState("");
@@ -116,6 +117,7 @@ export default function NewShopPage() {
         categoryKey,
         name: cleanName,
         description: description?.trim() || "",
+        popularFoods: popularFoodsText.split(/\\r?\\n/).map((food) => food.trim()).filter(Boolean).slice(0, 20),
         isOpen,
         logoUrl: logoUrl || "",
         riderPhone: riderPhone.trim(),
@@ -232,6 +234,12 @@ export default function NewShopPage() {
                   placeholder="Short description…"
                   className="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-base font-semibold text-gray-900 placeholder:text-gray-400 outline-none focus:ring-2 focus:ring-black focus:border-black min-h-[120px]"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-extrabold text-gray-900">Popular Foods / Food Examples</label>
+                <textarea value={popularFoodsText} onChange={(e) => setPopularFoodsText(e.target.value)} placeholder={"Jollof Rice\nFried Rice\nGrilled Chicken\nShawarma"} className="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-base font-semibold text-gray-900 min-h-[110px]" />
+                <p className="mt-1 text-xs font-semibold text-gray-600">Enter one food per line (up to 20). These are examples only; do not add prices.</p>
               </div>
 
               <div>
