@@ -1,5 +1,43 @@
 "use client";
 
+type ReverseGeocodeResult = {
+  features?: Array<{
+    properties?: {
+      name?: string;
+      street?: string;
+      housenumber?: string;
+      district?: string;
+      suburb?: string;
+      city?: string;
+      town?: string;
+      village?: string;
+      county?: string;
+      state?: string;
+      country?: string;
+    };
+  }>;
+};
+
+async function getReadableLocation(latitude: number, longitude: number): Promise<string> {
+  const params = new URLSearchParams({
+    lat: String(latitude),
+    lon: String(longitude),
+    lang: "en",
+  });
+  const response = await fetch(`https://photon.komoot.io/reverse?${params.toString()}`);
+  if (!response.ok) throw new Error("Address lookup service is unavailable.");
+  const data = (await response.json()) as ReverseGeocodeResult;
+  const place = data.features?.[0]?.properties;
+  if (!place) throw new Error("No readable address was found for this GPS location.");
+
+  const street = [place.housenumber, place.street || place.name].filter(Boolean).join(" ");
+  const area = place.suburb || place.district || place.county;
+  const city = place.city || place.town || place.village;
+  const parts = [street, area, city, place.state, place.country]
+    .filter((part, index, all): part is string => Boolean(part) && all.indexOf(part) === index);
+  return parts.join(", ");
+}
+
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Protected from "../../components/Protecteed";
@@ -98,10 +136,19 @@ export default function NewShopPage() {
     setLocating(true);
     setErr(null);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocationLat(String(position.coords.latitude));
-        setLocationLng(String(position.coords.longitude));
-        setLocating(false);
+      async (position) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        setLocationLat(String(latitude));
+        setLocationLng(String(longitude));
+        try {
+          const readableAddress = await getReadableLocation(latitude, longitude);
+          setLocationAddress(readableAddress);
+        } catch {
+          setErr("GPS was captured, but the address name could not be found. You can enter the shop address manually.");
+        } finally {
+          setLocating(false);
+        }
       },
       (error) => {
         setLocating(false);
