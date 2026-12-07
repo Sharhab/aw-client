@@ -101,6 +101,13 @@ export default function NewShopPage() {
       return;
     }
 
+    const lat = Number(locationLat);
+    const lng = Number(locationLng);
+    if (!locationLat.trim() || !locationLng.trim() || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      setErr("Enter valid pickup GPS latitude and longitude before creating this shop.");
+      return;
+    }
+
     try {
       setLoading(true);
       setErr(null);
@@ -114,9 +121,8 @@ export default function NewShopPage() {
         riderPhone: riderPhone.trim(),
         location: {
           address: locationAddress.trim() || "",
-          ...(locationLat.trim() && locationLng.trim()
-            ? { lat: Number(locationLat), lng: Number(locationLng) }
-            : {}),
+          lat,
+          lng,
         },
       });
 
@@ -242,11 +248,11 @@ export default function NewShopPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-extrabold text-gray-900">Pickup Latitude</label>
+                  <label className="block text-sm font-extrabold text-gray-900">Pickup Latitude *</label>
                   <input type="number" step="any" value={locationLat} onChange={(e) => setLocationLat(e.target.value)} placeholder="e.g. 10.5105" className="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-900" />
                 </div>
                 <div>
-                  <label className="block text-sm font-extrabold text-gray-900">Pickup Longitude</label>
+                  <label className="block text-sm font-extrabold text-gray-900">Pickup Longitude *</label>
                   <input type="number" step="any" value={locationLng} onChange={(e) => setLocationLng(e.target.value)} placeholder="e.g. 7.4165" className="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-900" />
                 </div>
               </div>
