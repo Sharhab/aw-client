@@ -10,6 +10,7 @@ type Tenant = {
   _id: string;
   name: string;
   slug: string;
+  serviceState?: string;
   createdAt: string;
 };
 
@@ -21,6 +22,7 @@ export default function TenantsPage() {
   const [err, setErr] = useState<string | null>(null);
 
   const [tenantName, setTenantName] = useState("");
+  const [serviceState, setServiceState] = useState("Kaduna");
   const [slug, setSlug] = useState("");
   const [adminName, setAdminName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
@@ -58,6 +60,7 @@ export default function TenantsPage() {
     try {
       const res = await api.post("/admin/tenants", {
         tenantName,
+        serviceState,
         slug,
         adminName,
         adminEmail,
@@ -72,6 +75,7 @@ export default function TenantsPage() {
 
       // reset form
       setTenantName("");
+      setServiceState("Kaduna");
       setSlug("");
       setAdminName("");
       setAdminEmail("");
@@ -170,6 +174,14 @@ export default function TenantsPage() {
                 value={tenantName}
                 onChange={(e) => setTenantName(e.target.value)}
               />
+              <select
+                className="border border-gray-300 rounded-2xl px-4 py-3 text-base font-semibold text-gray-900 outline-none focus:ring-2 focus:ring-black focus:border-black"
+                value={serviceState}
+                onChange={(e) => setServiceState(e.target.value)}
+              >
+                <option value="Kaduna">Kaduna State</option>
+                <option value="Kano">Kano State</option>
+              </select>
               <input
                 className="border border-gray-300 rounded-2xl px-4 py-3 text-base font-semibold text-gray-900 placeholder:text-gray-400 outline-none focus:ring-2 focus:ring-black focus:border-black"
                 placeholder="Slug (auta-waziri)"
@@ -243,7 +255,7 @@ export default function TenantsPage() {
                           )}
                         </div>
                         <div className="text-sm font-semibold text-gray-700 mt-1">
-                          slug: <span className="font-extrabold">{t.slug}</span>
+                          slug: <span className="font-extrabold">{t.slug}</span> · state: <span className="font-extrabold">{t.serviceState || "Kaduna"}</span>
                         </div>
                         <div className="text-xs font-semibold text-gray-600 mt-1">
                           id: {t._id}
