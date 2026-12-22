@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy Policy | AW Delivery",
   description:
-    "Privacy Policy for AW Delivery, a delivery service available within Kaduna State, Nigeria.",
+    "Privacy Policy for AW Delivery, a delivery service available in selected service locations in Nigeria.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
               <span className="font-semibold text-slate-300">
                 Effective Date:
               </span>{" "}
-              September 8, 2026
+              December 22, 2026
             </p>
 
             <p>
@@ -59,8 +59,7 @@ export default function PrivacyPolicyPage() {
               <p>
                 AW Delivery is a delivery service application that allows
                 customers to request deliveries from participating restaurants
-                and shops and to request rider delivery services within Kaduna
-                State, Nigeria.
+                and shops and to request rider delivery services within selected service locations in Nigeria.
               </p>
 
               <p>
@@ -819,14 +818,13 @@ export default function PrivacyPolicyPage() {
 
             <div className="mt-4 space-y-4 leading-7 text-slate-300">
               <p>
-                If you have questions, concerns, requests, or complaints
-                regarding this Privacy Policy or the way AW Delivery handles
-                personal information, please contact AW Delivery through the
-                privacy/contact mechanism provided on our website.
+                If you have questions, concerns, requests, or complaints regarding this Privacy Policy or the way AW Delivery handles personal information, contact us using the details below.
               </p>
 
               <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
                 <p className="font-bold text-white">AW Delivery</p>
+                <p className="mt-2">Email: <a href="mailto:autawaziridelivery@gmail.com" className="font-semibold text-indigo-400 underline">autawaziridelivery@gmail.com</a></p>
+                <p className="mt-2">Phone / WhatsApp: <a href="tel:+2348100415118" className="font-semibold text-indigo-400 underline">+234 810 041 5118</a></p>
 
                 <p className="mt-2">
                   Website:{" "}
@@ -882,7 +880,7 @@ export default function PrivacyPolicyPage() {
           <p>© {new Date().getFullYear()} AW Delivery. All rights reserved.</p>
 
           <p className="mt-2">
-            Privacy Policy · AW Delivery · Kaduna State, Nigeria
+            Privacy Policy · AW Delivery · Nigeria
           </p>
         </footer>
       </div>
