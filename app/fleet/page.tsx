@@ -58,6 +58,7 @@ export default function FleetPage() {
   const [search, setSearch] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [showForm, setShowForm] = useState(false);
+  const [selectedBikeId, setSelectedBikeId] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -95,6 +96,7 @@ export default function FleetPage() {
   const online = items.filter((bike) => bike.tracker?.online).length;
   const withFix = items.filter((bike) => bike.tracker?.position).length;
   const moving = items.filter((bike) => Number(bike.tracker?.position?.speedKnots || 0) > 1).length;
+  const selectedBike = items.find((bike) => bike._id === selectedBikeId && bike.tracker?.position) || items.find((bike) => bike.tracker?.position) || null;
 
   async function createBike() {
     if (!form.fleetCode.trim() || !form.registrationNumber.trim() || !/^\d{14,17}$/.test(form.trackerImei.trim())) {
@@ -186,6 +188,29 @@ export default function FleetPage() {
             ))}
           </section>
 
+          <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex flex-col justify-between gap-2 p-5 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-xl font-black">Live fleet map</h2>
+                <p className="mt-1 text-sm font-medium text-slate-500">Map displays the latest reported GPS fix for the selected motorcycle.</p>
+              </div>
+              {selectedBike && <div className="text-sm font-black text-slate-700">{selectedBike.fleetCode} · {selectedBike.registrationNumber}</div>}
+            </div>
+            {selectedBike?.tracker?.position ? (
+              <iframe
+                title="AW Delivery motorcycle GPS location"
+                src={`https://maps.google.com/maps?q=${selectedBike.tracker.position.latitude},${selectedBike.tracker.position.longitude}&z=15&output=embed`}
+                className="h-[360px] w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            ) : (
+              <div className="grid h-64 place-items-center bg-slate-50 px-6 text-center text-sm font-semibold text-slate-500">
+                No GPS coordinates received yet. The map will appear after a registered tracker reports its first valid position.
+              </div>
+            )}
+          </section>
+
           <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
@@ -230,7 +255,8 @@ export default function FleetPage() {
                           <div className="font-black text-emerald-900">Latest GPS fix</div>
                           <div className="mt-1 font-semibold text-emerald-800">{position.latitude.toFixed(6)}, {position.longitude.toFixed(6)}</div>
                           <div className="mt-1 text-xs font-semibold text-emerald-800">Speed: {(Number(position.speedKnots || 0) * 1.852).toFixed(1)} km/h · {formatDate(position.fixTime)}</div>
-                          {mapUrl && <a href={mapUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex font-black text-emerald-900 underline">Open location in map ↗</a>}
+                          <button onClick={() => setSelectedBikeId(bike._id)} className="mt-2 mr-3 inline-flex font-black text-emerald-900 underline">Show on fleet map</button>
+                          {mapUrl && <a href={mapUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex font-black text-emerald-900 underline">Open external map ↗</a>}
                         </div>
                       ) : <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800">Waiting for the tracker to send its first GPS position.</div>}
                       <div className="mt-4 flex flex-wrap gap-2">
