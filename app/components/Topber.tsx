@@ -67,7 +67,8 @@ export default function Topbar() {
     pathname.startsWith("/shops") ||
     pathname.startsWith("/orders") ||
     pathname.startsWith("/menu") ||
-    pathname.startsWith("/rider-bikes")
+    pathname.startsWith("/rider-bikes") ||
+    pathname.startsWith("/fleet")
   );
 }, [pathname]);
 
@@ -141,6 +142,7 @@ export default function Topbar() {
             Shops
           </Link>
              <Link href="/rider-bikes" className={activeClass(pathname.startsWith("/rider-bikes"))}>Rider Bikes</Link>
+          <Link href="/fleet" className={activeClass(pathname.startsWith("/fleet"))}>Fleet</Link>
           {role === "super_admin" && (
             <Link href="/tenants" className={activeClass(pathname.startsWith("/tenants"))}>
               Tenants
