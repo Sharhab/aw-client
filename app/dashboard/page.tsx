@@ -254,6 +254,15 @@ export default function DashboardPage() {
               buttonText="Open"
               loading={loading}
             />
+
+            <DashboardCard
+              title="Physical Fleet"
+              value="GPS Tracking"
+              hint="Monitor motorcycles and GPS devices."
+              href="/fleet"
+              buttonText="Manage Fleet"
+              loading={false}
+            />
           </div>
 
           {/* QUICK ACTIONS */}
