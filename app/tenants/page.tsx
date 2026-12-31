@@ -14,6 +14,15 @@ type Tenant = {
   createdAt: string;
 };
 
+const NIGERIAN_SERVICE_STATES = [
+  "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa",
+  "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo",
+  "Ekiti", "Enugu", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano",
+  "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa",
+  "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers",
+  "Sokoto", "Taraba", "Yobe", "Zamfara", "Federal Capital Territory",
+] as const;
+
 export default function TenantsPage() {
   const router = useRouter();
 
@@ -179,8 +188,9 @@ export default function TenantsPage() {
                 value={serviceState}
                 onChange={(e) => setServiceState(e.target.value)}
               >
-                <option value="Kaduna">Kaduna State</option>
-                <option value="Kano">Kano State</option>
+                {NIGERIAN_SERVICE_STATES.map((state) => (
+                  <option key={state} value={state}>{state}</option>
+                ))}
               </select>
               <input
                 className="border border-gray-300 rounded-2xl px-4 py-3 text-base font-semibold text-gray-900 placeholder:text-gray-400 outline-none focus:ring-2 focus:ring-black focus:border-black"
